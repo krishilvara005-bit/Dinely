@@ -859,6 +859,7 @@ def api_chat():
 if __name__ == "__main__":
     database.init_db()
     port = int(os.environ.get("PORT", 5000))
+    debug = not os.environ.get("RENDER")
     # socketio.run() instead of app.run() - same Flask app, same routes,
     # just also handles the WebSocket connections Live Order Tracking uses.
-    socketio.run(app, host="0.0.0.0", port=port, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host="0.0.0.0", port=port, debug=debug, allow_unsafe_werkzeug=True)
