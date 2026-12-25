@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinely | Admin Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+
+    <!-- ==================== LOGIN GATE ==================== -->
+    <div id="admin-login-gate" class="admin-login-gate">
+        <form id="admin-login-form" class="admin-login-card">
+            <img src="images/logo.png" alt="Dinely logo" class="admin-login-logo">
+            <h1>Admin Panel</h1>
+            <p>Enter the admin password to continue.</p>
+            <input type="password" id="admin-login-password" placeholder="Password" autocomplete="current-password" required>
+            <button type="submit" class="admin-refresh-btn">
+                <i class="fas fa-right-to-bracket"></i> Log In
+            </button>
+            <span id="admin-login-error" class="admin-form-msg error"></span>
+            <a href="index.html" class="admin-login-back"><i class="fas fa-arrow-left"></i> Back to site</a>
+        </form>
+    </div>
+
+    <div id="admin-protected-content" style="display:none;">
+
+    <header class="site-header">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo.png" alt="Dinely logo">
+                <span class="brand-text">
+                    <span class="brand-name">Dinely</span>
+                    <span class="brand-tagline">Admin</span>
+                </span>
+            </a>
+            <a href="index.html" class="btn btn-ghost" style="text-decoration:none;">
+                <i class="fas fa-arrow-left"></i>&nbsp; Back to site
+            </a>
+        </div>
+    </header>
+
+    <div class="admin-page">
+        <div class="admin-header">
+            <div>
+                <span class="eyebrow">Admin Only</span>
+                <h1>Restaurant Analytics Dashboard</h1>
+                <p>Revenue, ordering patterns, and growth at a glance — pulled live from the orders database.</p>
+            </div>
+            <div class="admin-actions">
+                <span class="admin-updated" id="admin-updated"></span>
+                <button class="admin-refresh-btn" id="admin-refresh-btn">
+                    <i class="fas fa-rotate"></i> Refresh
+                </button>
+                <button class="admin-refresh-btn admin-logout-btn" id="admin-logout-btn">
+                    <i class="fas fa-right-from-bracket"></i> Log Out
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-toptabs" id="admin-toptabs">
+            <button class="admin-toptab active" data-toptab="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button class="admin-toptab" data-toptab="control"><i class="fas fa-sliders"></i> Control Panel</button>
+        </div>
+
+        <div id="admin-tab-dashboard">
+
+        <div class="admin-filter-bar">
+            <div class="admin-filter-dates">
+                <label>From <input type="date" id="filter-start-date"></label>
+                <label>To <input type="date" id="filter-end-date"></label>
+                <button type="button" class="admin-refresh-btn" id="filter-apply-btn"><i class="fas fa-filter"></i> Apply</button>
+                <button type="button" class="admin-refresh-btn admin-btn-ghost" id="filter-reset-btn"><i class="fas fa-rotate-left"></i> Reset</button>
+            </div>
+            <div class="admin-filter-exports">
+                <span class="tracker-live-badge" id="dashboard-live-badge"><span class="tracker-live-dot"></span> Live</span>
+                <button type="button" class="admin-refresh-btn admin-btn-ghost" id="export-csv-btn"><i class="fas fa-file-csv"></i> Export CSV</button>
+                <button type="button" class="admin-refresh-btn admin-btn-ghost" id="export-pdf-btn"><i class="fas fa-file-pdf"></i> Export PDF</button>
+            </div>
+        </div>
+
+        <div class="admin-card admin-card-wide admin-reservations-panel" style="min-height:auto;">
+            <div class="admin-card-head">
+                <h3><i class="fas fa-chair card-icon"></i> Table Reservations</h3>
+                <span class="admin-card-note" id="reservations-count-note">Upcoming bookings</span>
+            </div>
+            <div class="admin-reservations-view-toggle">
+                <button type="button" class="admin-refresh-btn admin-btn-ghost active" id="reservations-view-list-btn" data-view="list"><i class="fas fa-list"></i> List</button>
+                <button type="button" class="admin-refresh-btn admin-btn-ghost" id="reservations-view-calendar-btn" data-view="calendar"><i class="fas fa-calendar-days"></i> Calendar</button>
+            </div>
+            <div id="reservations-list-wrap">
+                <table class="admin-reservations-table" id="reservations-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Table</th>
+                            <th>Section</th>
+                            <th>Guests</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservations-table-body"></tbody>
+                </table>
+                <p id="reservations-empty" class="admin-card-note" style="display:none;">No reservations yet.</p>
+            </div>
+
+            <div id="reservations-calendar-wrap" style="display:none;">
+                <div class="resv-calendar-nav">
+                    <button type="button" id="admin-cal-month-prev" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="admin-cal-month-heading">&nbsp;</h3>
+                    <button type="button" id="admin-cal-month-next" aria-label="Next month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="resv-calendar-legend">
+                    <span><span class="resv-legend-dot resv-legend-quiet"></span> Wide open</span>
+                    <span><span class="resv-legend-dot resv-legend-moderate"></span> Some bookings</span>
+                    <span><span class="resv-legend-dot resv-legend-busy"></span> Filling up</span>
+                    <span><span class="resv-legend-dot resv-legend-full"></span> Nearly full</span>
+                </div>
+                <div class="resv-calendar-weekday-row">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div class="resv-calendar-month-grid" id="admin-cal-month-grid"></div>
+
+                <div id="admin-cal-day-detail" class="admin-cal-day-detail" style="display:none;">
+                    <div class="admin-cal-day-detail-head">
+                        <h4 id="admin-cal-day-detail-heading"></h4>
+                        <button type="button" id="admin-cal-day-detail-close" class="close-modal-btn">&times;</button>
+                    </div>
+                    <div id="admin-cal-day-detail-body"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-loading" class="admin-loading">
+            <i class="fas fa-spinner fa-spin"></i> Loading analytics&hellip;
+        </div>
+
+        <div id="admin-content" style="display:none;">
+
+            <div class="admin-stats">
+                <div class="admin-stat-card">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="stat-total-revenue">&mdash;</div>
+                    <div class="stat-sub" id="stat-total-orders-sub">&nbsp;</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="stat-total-orders">&mdash;</div>
+                    <div class="stat-sub">All time</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-label">Average Order Value</div>
+                    <div class="stat-value" id="stat-aov">&mdash;</div>
+                    <div class="stat-sub">Across all orders</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-label">Peak Ordering Time</div>
+                    <div class="stat-value" id="stat-peak-hour">&mdash;</div>
+                    <div class="stat-sub">Busiest hour of day</div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 AI SALES PREDICTION
+                 ============================================================ -->
+            <div class="ai-predict-section ai-panel">
+                <div class="ai-predict-heading">
+                    <h2><i class="fas fa-wand-magic-sparkles"></i> AI Sales Prediction</h2>
+                    <span class="ai-live-badge"><span class="ai-live-dot"></span>Live model</span>
+                    <div class="ai-algo-badges">
+                        <span class="ai-algo-badge ai-algo-badge--lr"><span class="ai-algo-dot"></span>Linear Regression</span>
+                        <span class="ai-algo-badge ai-algo-badge--rf"><span class="ai-algo-dot"></span>Random Forest</span>
+                        <span class="ai-algo-badge ai-algo-badge--xgb"><span class="ai-algo-dot"></span><span id="ai-xgb-badge">XGBoost</span></span>
+                    </div>
+                </div>
+                <p class="ai-predict-sub">
+                    Three regression models train live on this restaurant's own order history —
+                    day of week, weekends, festivals, and trend over time — then their forecasts
+                    are averaged into a single prediction for each card below.
+                </p>
+
+                <div id="ai-predict-loading" class="admin-loading">
+                    <i class="fas fa-spinner fa-spin"></i> Training models&hellip;
+                </div>
+
+                <div id="ai-predict-content" style="display:none;">
+
+                    <div class="ai-predict-grid">
+
+                        <div class="ai-predict-card hero">
+                            <div>
+                                <div class="ai-card-label"><i class="fas fa-sun"></i> Predicted Revenue Tomorrow</div>
+                                <div class="ai-card-date" id="ai-tomorrow-date">&mdash;</div>
+                                <div class="ai-card-value" id="ai-tomorrow-value">&mdash;</div>
+                            </div>
+                            <div class="ai-model-chips" id="ai-tomorrow-chips"></div>
+                        </div>
+
+                        <div class="ai-predict-card ai-glass">
+                            <div class="ai-card-label"><i class="fas fa-calendar-week"></i> Weekend Sales</div>
+                            <div class="ai-card-date" id="ai-weekend-date">&mdash;</div>
+                            <div class="ai-card-value" id="ai-weekend-value">&mdash;</div>
+                            <div class="ai-card-note" id="ai-weekend-note">&nbsp;</div>
+                        </div>
+
+                        <div class="ai-predict-card ai-glass">
+                            <div class="ai-card-label"><i class="fas fa-star"></i> Festival Sales</div>
+                            <div class="ai-festival-name" id="ai-festival-name">&mdash;</div>
+                            <div class="ai-card-value" id="ai-festival-value">&mdash;</div>
+                            <div id="ai-festival-boost"></div>
+                        </div>
+
+                        <div class="ai-predict-card ai-glass">
+                            <div class="ai-card-label"><i class="fas fa-coins"></i> Monthly Revenue</div>
+                            <div class="ai-card-date" id="ai-month-date">&mdash;</div>
+                            <div class="ai-card-value" id="ai-month-value">&mdash;</div>
+                            <div class="ai-card-note" id="ai-month-note">&nbsp;</div>
+                            <div class="ai-month-bar-track"><div class="ai-month-bar-fill" id="ai-month-bar" style="width:0%"></div></div>
+                        </div>
+
+                    </div>
+
+                    <div class="ai-predict-lower">
+                        <div class="admin-card ai-glass-card">
+                            <div class="admin-card-head">
+                                <h3><i class="fas fa-chart-simple card-icon"></i> Tomorrow: Model Comparison</h3>
+                                <span class="admin-card-note">Each algorithm's own forecast</span>
+                            </div>
+                            <div class="admin-chart-wrap"><canvas id="chart-ai-model-compare"></canvas></div>
+                        </div>
+
+                        <div class="admin-card ai-glass-card">
+                            <div class="admin-card-head">
+                                <h3><i class="fas fa-gauge-high card-icon"></i> Model Fit</h3>
+                                <span class="admin-card-note">In-sample R&sup2; on training history</span>
+                            </div>
+                            <div id="ai-fit-list" class="ai-fit-rings"></div>
+                            <p class="ai-predict-disclaimer">
+                                R&sup2; measures how well each model fits the data it was trained on
+                                (closer to 1.0 = tighter fit) — it's a diagnostic, not a guarantee
+                                of future accuracy.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="ai-predict-empty" class="admin-empty-state" style="display:none;">
+                    <i class="fas fa-flask"></i>
+                    <h3>Not enough data to train yet</h3>
+                    <p id="ai-predict-empty-msg">More order history is needed before the model can forecast.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 SMART COUPONS
+                 ============================================================ -->
+            <div class="ai-predict-section coupon-panel">
+                <div class="ai-predict-heading">
+                    <h2><i class="fas fa-gift"></i> Smart Coupons</h2>
+                </div>
+                <p class="ai-predict-sub">
+                    Instead of the same generic discount for everyone, a rule-based decision
+                    engine looks at each customer's own order history (by phone number, given
+                    optionally at checkout) and picks whichever reward fits them: a loyalty
+                    discount for consistent big spenders, a free treat for regulars who never
+                    add one, a win-back offer for lapsed customers, or a welcome discount for
+                    a promising first order.
+                </p>
+
+                <div id="coupons-loading" class="admin-loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading coupon history&hellip;
+                </div>
+
+                <div id="coupons-content" style="display:none;">
+                    <div class="admin-stats">
+                        <div class="admin-stat-card">
+                            <div class="stat-label">Total Orders</div>
+                            <div class="stat-value" id="stat-coupon-orders">&mdash;</div>
+                            <div class="stat-sub">All orders analysed</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-label">Smart Coupons Issued</div>
+                            <div class="stat-value" id="stat-coupon-issued">&mdash;</div>
+                            <div class="stat-sub">All time</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-label">Coupon Hit Rate</div>
+                            <div class="stat-value" id="stat-coupon-rate">&mdash;</div>
+                            <div class="stat-sub">Share of all orders</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-label">Total Rewards Given</div>
+                            <div class="stat-value" id="stat-coupon-savings">&mdash;</div>
+                            <div class="stat-sub">Discounts + free items</div>
+                        </div>
+                    </div>
+
+                    <div class="ai-predict-lower">
+                        <div class="admin-card">
+                            <div class="admin-card-head">
+                                <h3><i class="fas fa-layer-group card-icon"></i> Coupons by Segment</h3>
+                                <span class="admin-card-note">Which rule fired, and how often</span>
+                            </div>
+                            <div id="coupon-breakdown-list"></div>
+                        </div>
+
+                        <div class="admin-card">
+                            <div class="admin-card-head">
+                                <h3><i class="fas fa-clock-rotate-left card-icon"></i> Recently Issued</h3>
+                                <span class="admin-card-note">Last 10 coupons</span>
+                            </div>
+                            <div id="coupon-recent-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="coupons-empty" class="admin-empty-state" style="display:none;">
+                    <i class="fas fa-gift"></i>
+                    <h3>No coupons issued yet</h3>
+                    <p>Coupons appear here once orders start including a customer phone number.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 OPERATIONS: STAFF PERFORMANCE & TABLE UTILIZATION
+                 ============================================================ -->
+            <div class="ai-predict-section coupon-panel">
+                <div class="ai-predict-heading">
+                    <h2><i class="fas fa-people-carry-box"></i> Operations</h2>
+                </div>
+                <p class="ai-predict-sub">
+                    Staff performance is computed only from orders actually assigned to a staff
+                    member (via the <strong>Staff</strong> column on the Orders tab) — nothing here
+                    is simulated. Table utilization comes from real reservation data, assuming the
+                    restaurant's posted hours and each booking's fixed 90-minute slot.
+                </p>
+
+                <div class="admin-grid">
+                    <div class="admin-card admin-card-wide">
+                        <div class="admin-card-head">
+                            <h3><i class="fas fa-user-tie card-icon"></i> Staff Performance</h3>
+                            <span class="admin-card-note" id="note-staff-performance">All time</span>
+                        </div>
+                        <div class="admin-chart-wrap"><canvas id="chart-staff-performance"></canvas></div>
+                        <div style="overflow-x:auto;">
+                            <table class="admin-reservations-table" id="staff-performance-table">
+                                <thead>
+                                    <tr><th>Name</th><th>Role</th><th>Orders Handled</th><th>Revenue Generated (₹)</th><th>Avg Order Value (₹)</th></tr>
+                                </thead>
+                                <tbody id="staff-performance-table-body"></tbody>
+                            </table>
+                        </div>
+                        <p class="admin-card-note" id="staff-performance-unassigned-note"></p>
+                    </div>
+
+                    <div class="admin-card admin-card-wide">
+                        <div class="admin-card-head">
+                            <h3><i class="fas fa-chair card-icon"></i> Table Utilization</h3>
+                            <span class="admin-card-note" id="note-table-utilization">Last 30 days</span>
+                        </div>
+                        <div class="admin-chart-wrap"><canvas id="chart-table-utilization"></canvas></div>
+                        <div style="overflow-x:auto;">
+                            <table class="admin-reservations-table" id="table-utilization-table">
+                                <thead>
+                                    <tr><th>Table</th><th>Section</th><th>Capacity</th><th>Reservations</th><th>Avg Party</th><th>Utilization</th></tr>
+                                </thead>
+                                <tbody id="table-utilization-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-chart-line card-icon"></i> Daily Revenue</h3>
+                        <span class="admin-card-note" id="note-daily-revenue">Last 14 days</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-daily-revenue"></canvas></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-calendar-week card-icon"></i> Weekly Revenue</h3>
+                        <span class="admin-card-note" id="note-weekly-revenue">Last 8 weeks</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-weekly-revenue"></canvas></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-calendar card-icon"></i> Monthly Revenue</h3>
+                        <span class="admin-card-note" id="note-monthly-revenue">Last 6 months</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-monthly-revenue"></canvas></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-fire card-icon"></i> Most Ordered Food</h3>
+                        <span class="admin-card-note">Top 5 by quantity</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-most-ordered"></canvas></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-icicles card-icon"></i> Least Ordered Food</h3>
+                        <span class="admin-card-note">Bottom 5 by quantity</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-least-ordered"></canvas></div>
+                </div>
+
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-clock card-icon"></i> Peak Ordering Time</h3>
+                        <span class="admin-card-note">Orders by hour of day</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-peak-hours"></canvas></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-arrow-trend-up card-icon"></i> Customer Growth</h3>
+                        <span class="admin-card-note" id="note-customer-growth">Last 14 days</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-customer-growth"></canvas></div>
+                    <p class="admin-card-note">
+                        This project doesn't have customer accounts, so "customers" is approximated
+                        as one order &asymp; one visit &mdash; this chart tracks the running total of orders over time.
+                    </p>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-receipt card-icon"></i> Average Order Value</h3>
+                        <span class="admin-card-note" id="note-aov-trend">Weekly trend, last 8 weeks</span>
+                    </div>
+                    <div class="admin-chart-wrap"><canvas id="chart-aov-trend"></canvas></div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="admin-empty" class="admin-empty-state" style="display:none;">
+            <i class="fas fa-chart-simple"></i>
+            <h3>No orders yet</h3>
+            <p>Place a few orders through the site, or run <code>python seed_demo_orders.py</code> in the
+                <code>backend</code> folder to populate sample data.</p>
+        </div>
+
+        </div><!-- /#admin-tab-dashboard -->
+
+        <div id="admin-tab-control" style="display:none;">
+
+            <div class="admin-subtabs" id="admin-subtabs">
+                <button class="admin-subtab active" data-subtab="menu"><i class="fas fa-utensils"></i> Menu</button>
+                <button class="admin-subtab" data-subtab="inventory"><i class="fas fa-boxes-stacked"></i> Inventory</button>
+                <button class="admin-subtab" data-subtab="staff"><i class="fas fa-user-tie"></i> Staff</button>
+                <button class="admin-subtab" data-subtab="orders"><i class="fas fa-receipt"></i> Orders</button>
+                <button class="admin-subtab" data-subtab="customers"><i class="fas fa-users"></i> Customers</button>
+            </div>
+
+            <!-- ==================== MENU: Add / Remove / Edit Price ==================== -->
+            <div class="admin-subpanel" id="subpanel-menu">
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-circle-plus card-icon"></i> Add Food Item</h3>
+                        <span class="admin-card-note">New dishes appear on the live menu immediately</span>
+                    </div>
+                    <form id="add-food-form" class="admin-form">
+                        <div class="admin-form-grid">
+                            <label>Name<input type="text" id="food-name" required placeholder="e.g. Veg Manchurian"></label>
+                            <label>Price (₹)<input type="number" id="food-price" required min="0" step="1" placeholder="180"></label>
+                            <label>Category
+                                <select id="food-category">
+                                    <option>Breakfast</option>
+                                    <option>Lunch</option>
+                                    <option>Dinner</option>
+                                    <option>Fastfood</option>
+                                </select>
+                            </label>
+                            <label>Tags <span class="admin-form-hint">(comma separated)</span><input type="text" id="food-tags" placeholder="Veg, Spicy"></label>
+                            <label>Image filename <span class="admin-form-hint">(in /images)</span><input type="text" id="food-image" placeholder="Veg Manchurian.jpg"></label>
+                            <label class="admin-form-wide">Description<input type="text" id="food-description" placeholder="Short description shown on the menu card"></label>
+                            <label>Calories<input type="number" id="food-calories" min="0" placeholder="optional"></label>
+                            <label>Protein (g)<input type="number" id="food-protein" min="0" step="0.1" placeholder="optional"></label>
+                            <label>Carbs (g)<input type="number" id="food-carbs" min="0" step="0.1" placeholder="optional"></label>
+                            <label>Fat (g)<input type="number" id="food-fat" min="0" step="0.1" placeholder="optional"></label>
+                        </div>
+                        <button type="submit" class="admin-refresh-btn"><i class="fas fa-plus"></i> Add to Menu</button>
+                        <span id="add-food-msg" class="admin-form-msg"></span>
+                    </form>
+                </div>
+
+                <div class="admin-card admin-card-wide" style="margin-top:24px;">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-pen-to-square card-icon"></i> Edit Price &amp; Remove Food</h3>
+                        <span class="admin-card-note" id="menu-manage-count">Loading menu&hellip;</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-reservations-table" id="menu-manage-table">
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Category</th><th>Price (₹)</th><th>Tags</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="menu-manage-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== INVENTORY ==================== -->
+            <div class="admin-subpanel" id="subpanel-inventory" style="display:none;">
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-circle-plus card-icon"></i> Add Inventory Item</h3>
+                        <span class="admin-card-note">Track stock so nothing runs out mid-service</span>
+                    </div>
+                    <form id="add-inventory-form" class="admin-form">
+                        <div class="admin-form-grid">
+                            <label>Item name<input type="text" id="inv-name" required placeholder="e.g. Basmati Rice"></label>
+                            <label>Category<input type="text" id="inv-category" placeholder="Grains, Dairy, Vegetables&hellip;"></label>
+                            <label>Quantity<input type="number" id="inv-quantity" required min="0" step="0.1" placeholder="20"></label>
+                            <label>Unit
+                                <select id="inv-unit">
+                                    <option>kg</option><option>g</option><option>l</option><option>ml</option><option>units</option>
+                                </select>
+                            </label>
+                            <label>Reorder level<input type="number" id="inv-reorder" min="0" step="0.1" placeholder="10"></label>
+                        </div>
+                        <button type="submit" class="admin-refresh-btn"><i class="fas fa-plus"></i> Add Item</button>
+                        <span id="add-inventory-msg" class="admin-form-msg"></span>
+                    </form>
+                </div>
+
+                <div class="admin-card admin-card-wide" style="margin-top:24px;">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-boxes-stacked card-icon"></i> Current Stock</h3>
+                        <span class="admin-card-note" id="inventory-count-note">Loading inventory&hellip;</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-reservations-table" id="inventory-table">
+                            <thead>
+                                <tr><th>Item</th><th>Category</th><th>Quantity</th><th>Reorder Level</th><th>Status</th><th>Last Restocked</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="inventory-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== STAFF ==================== -->
+            <div class="admin-subpanel" id="subpanel-staff" style="display:none;">
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-circle-plus card-icon"></i> Add Staff Member</h3>
+                        <span class="admin-card-note">Roster used for shift and role management</span>
+                    </div>
+                    <form id="add-staff-form" class="admin-form">
+                        <div class="admin-form-grid">
+                            <label>Name<input type="text" id="staff-name" required placeholder="e.g. Neha Kulkarni"></label>
+                            <label>Role<input type="text" id="staff-role" required placeholder="Waiter, Chef, Cashier&hellip;"></label>
+                            <label>Phone<input type="text" id="staff-phone" placeholder="98200XXXXX"></label>
+                            <label>Email<input type="email" id="staff-email" placeholder="name@spicehouse.example"></label>
+                            <label>Shift
+                                <select id="staff-shift">
+                                    <option>Morning</option><option>Evening</option><option>Night</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button type="submit" class="admin-refresh-btn"><i class="fas fa-plus"></i> Add Staff</button>
+                        <span id="add-staff-msg" class="admin-form-msg"></span>
+                    </form>
+                </div>
+
+                <div class="admin-card admin-card-wide" style="margin-top:24px;">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-user-tie card-icon"></i> Staff Roster</h3>
+                        <span class="admin-card-note" id="staff-count-note">Loading staff&hellip;</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-reservations-table" id="staff-table">
+                            <thead>
+                                <tr><th>Name</th><th>Role</th><th>Phone</th><th>Shift</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="staff-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ORDERS ==================== -->
+            <div class="admin-subpanel" id="subpanel-orders" style="display:none;">
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-receipt card-icon"></i> All Orders</h3>
+                        <span class="tracker-live-badge" id="orders-live-badge"><span class="tracker-live-dot"></span> Live</span>
+                        <span class="admin-card-note" id="orders-count-note">Loading orders&hellip;</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-reservations-table" id="orders-table">
+                            <thead>
+                                <tr><th>Order ID</th><th>Date</th><th>Type</th><th>Items</th><th>Total (₹)</th><th>Customer</th><th>Payment</th><th>Coupon</th><th>Status</th><th>Staff</th></tr>
+                            </thead>
+                            <tbody id="orders-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CUSTOMERS ==================== -->
+            <div class="admin-subpanel" id="subpanel-customers" style="display:none;">
+                <div class="admin-card admin-card-wide">
+                    <div class="admin-card-head">
+                        <h3><i class="fas fa-users card-icon"></i> Customers</h3>
+                        <span class="admin-card-note" id="customers-count-note">Loading customers&hellip;</span>
+                    </div>
+                    <p class="admin-card-note">
+                        Built from order history by phone number (this project has no separate
+                        customer accounts). Tiers: 8+ orders &rarr; VIP, 3&ndash;7 &rarr; Regular, else New.
+                    </p>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-reservations-table" id="customers-table">
+                            <thead>
+                                <tr><th>Phone</th><th>Orders</th><th>Total Spent (₹)</th><th>Avg Order (₹)</th><th>Last Order</th><th>Tier</th></tr>
+                            </thead>
+                            <tbody id="customers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /#admin-tab-control -->
+
+    </div>
+
+    </div><!-- /#admin-protected-content -->
+
+    <script src="admin.js"></script>
+</body>
+</html>

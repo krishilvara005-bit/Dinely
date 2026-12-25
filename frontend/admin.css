@@ -1,0 +1,1325 @@
+/* =========================================================================
+   ADMIN ANALYTICS DASHBOARD
+   Built on top of the existing design system (style.css) — reuses the same
+   palette variables (--forest, --gold, --paper, etc.) so it feels like part
+   of the same site rather than a bolted-on tool.
+   ========================================================================= */
+
+.admin-page {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+}
+
+.admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.admin-header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    color: var(--paper);
+    margin-top: 4px;
+}
+
+.admin-header p {
+    color: rgba(247, 241, 227, 0.72);
+    margin-top: 6px;
+    max-width: 60ch;
+}
+
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--forest);
+    color: var(--paper);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.admin-refresh-btn:hover {
+    background: var(--forest-light);
+    transform: translateY(-1px);
+}
+
+.admin-refresh-btn i.spinning {
+    animation: admin-spin 0.9s linear infinite;
+}
+
+@keyframes admin-spin {
+    to { transform: rotate(360deg); }
+}
+
+.admin-updated {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: rgba(247, 241, 227, 0.6);
+}
+
+/* ---- Stat cards ---- */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.admin-stat-card {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 20px 22px;
+    border-left: 4px solid var(--gold);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+}
+
+.admin-stat-card .stat-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.admin-stat-card .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.9rem;
+    color: var(--forest);
+    margin-top: 6px;
+}
+
+.admin-stat-card .stat-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ---- Chart grid ---- */
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.admin-card {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 22px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 340px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+}
+
+.admin-card.admin-card-wide {
+    grid-column: 1 / -1;
+}
+
+.admin-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-card-head h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-card-head .card-icon {
+    color: var(--gold);
+    font-size: 0.95rem;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--gold-dim);
+}
+
+.admin-card-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.admin-chart-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+}
+
+.admin-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+}
+
+.admin-empty-state i {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+}
+
+.admin-empty-state code {
+    background: rgba(22, 59, 44, 0.12);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+}
+
+.admin-loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+#admin-loading {
+    color: rgba(247, 241, 227, 0.75);
+}
+
+@media (max-width: 900px) {
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    .admin-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+    .admin-stats { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   AI SALES PREDICTION
+   ========================================================================= */
+
+.ai-predict-section {
+    margin-top: 40px;
+}
+
+.ai-predict-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
+}
+
+.ai-predict-heading h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-predict-heading h2 i {
+    color: var(--gold);
+}
+
+.ai-algo-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ai-algo-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--forest);
+    background: rgba(239, 155, 78, 0.14);
+    border: 1px solid rgba(239, 155, 78, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-algo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+}
+
+.ai-predict-sub {
+    color: var(--text-muted);
+    max-width: 68ch;
+    margin-bottom: 22px;
+}
+
+/* ---- Dark "control room" panel treatment for the AI section only ---- */
+
+/* ---- Warm panel treatment for Smart Coupons (distinct from the dark AI panel) ---- */
+
+.coupon-panel {
+    position: relative;
+    background:
+        radial-gradient(ellipse 700px 320px at 100% -10%, rgba(239, 155, 78, 0.16), transparent 60%),
+        linear-gradient(160deg, var(--card-bg) 0%, var(--paper-alt) 130%);
+    border: 1px solid rgba(239, 155, 78, 0.22);
+    border-radius: 22px;
+    padding: 30px clamp(18px, 3vw, 32px) 32px;
+    box-shadow: var(--shadow-soft);
+}
+
+.coupon-panel .ai-predict-heading h2 {
+    color: var(--forest);
+}
+
+.coupon-panel .ai-predict-heading h2 i {
+    color: var(--gold);
+}
+
+.ai-panel {
+    position: relative;
+    background:
+        radial-gradient(ellipse 900px 400px at 15% -10%, rgba(239, 155, 78, 0.20), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 100% 110%, rgba(47, 90, 68, 0.55), transparent 55%),
+        linear-gradient(160deg, var(--forest-deep) 0%, var(--forest) 62%, var(--forest-light) 100%);
+    border-radius: 22px;
+    padding: 32px clamp(18px, 3vw, 34px) 34px;
+    box-shadow: var(--shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ai-panel::before {
+    /* faint dot-grid texture so it reads as an "AI control panel", not just a dark card */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 40%, transparent 90%);
+}
+
+.ai-panel > * {
+    position: relative;
+    z-index: 1;
+}
+
+.ai-panel .ai-predict-heading h2 {
+    color: var(--paper);
+}
+
+.ai-panel .ai-predict-heading h2 i {
+    color: var(--gold-light);
+    filter: drop-shadow(0 0 8px rgba(255, 193, 131, 0.55));
+}
+
+.ai-panel .ai-predict-sub {
+    color: rgba(247, 241, 227, 0.72);
+}
+
+.ai-panel .ai-algo-badge {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(247, 241, 227, 0.92);
+    backdrop-filter: blur(4px);
+}
+
+.ai-algo-badge--lr .ai-algo-dot { color: var(--forest-light); }
+.ai-algo-badge--rf .ai-algo-dot { color: var(--gold-light); }
+.ai-algo-badge--xgb .ai-algo-dot { color: var(--chili); }
+
+.ai-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-light);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 193, 131, 0.35);
+    padding: 4px 11px 4px 9px;
+    border-radius: 999px;
+}
+
+.ai-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #57d38c;
+    animation: ai-pulse 1.8s ease-out infinite;
+}
+
+@keyframes ai-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(87, 211, 140, 0.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(87, 211, 140, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(87, 211, 140, 0); }
+}
+
+.ai-panel #ai-predict-loading,
+.ai-panel #ai-predict-empty {
+    color: rgba(247, 241, 227, 0.75);
+    background: transparent;
+    box-shadow: none;
+}
+
+.ai-panel .admin-empty-state i {
+    color: var(--gold-light);
+}
+
+.ai-predict-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.ai-predict-card {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+    animation: ai-card-in 0.5s ease both;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ai-predict-card:hover {
+    transform: translateY(-3px);
+}
+
+@keyframes ai-card-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.ai-predict-grid .ai-predict-card:nth-child(2) { animation-delay: 0.05s; }
+.ai-predict-grid .ai-predict-card:nth-child(3) { animation-delay: 0.1s; }
+.ai-predict-grid .ai-predict-card:nth-child(4) { animation-delay: 0.15s; }
+
+.ai-predict-card.hero {
+    background: linear-gradient(150deg, #12271c 0%, var(--forest) 55%, var(--forest-light) 130%);
+    color: var(--paper);
+    justify-content: space-between;
+    position: relative;
+    border: 1px solid rgba(255, 193, 131, 0.3);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 193, 131, 0.08) inset;
+    overflow: hidden;
+}
+
+.ai-predict-card.hero::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    right: -30%;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(255, 193, 131, 0.35), transparent 70%);
+    pointer-events: none;
+}
+
+.ai-predict-card.hero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 193, 131, 0.15) inset;
+}
+
+/* "Glass" variant used for the non-hero AI cards sitting on the dark panel */
+.ai-glass {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.ai-glass:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 193, 131, 0.3);
+}
+
+.ai-glass-card {
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+}
+
+.ai-glass-card .admin-card-head h3,
+.ai-glass-card .admin-card-head h3 i {
+    color: var(--paper);
+}
+
+.ai-glass-card .admin-card-head .card-icon {
+    background: rgba(255, 193, 131, 0.18);
+    color: var(--gold-light);
+}
+
+.ai-glass-card .admin-card-note,
+.ai-glass-card .ai-predict-disclaimer {
+    color: rgba(247, 241, 227, 0.65);
+}
+
+.ai-predict-card .ai-card-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+}
+
+.ai-predict-card.hero .ai-card-label {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.ai-glass .ai-card-label,
+.ai-glass .ai-card-date,
+.ai-glass .ai-card-note {
+    color: rgba(247, 241, 227, 0.72);
+}
+
+.ai-glass .ai-festival-name {
+    color: var(--gold-light);
+}
+
+.ai-predict-card .ai-card-date {
+    font-size: 0.8rem;
+    margin-top: 2px;
+    color: var(--text-muted);
+}
+
+.ai-predict-card.hero .ai-card-date {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.ai-predict-card .ai-card-value {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem;
+    margin-top: 10px;
+    line-height: 1.1;
+}
+
+.ai-predict-card.hero .ai-card-value {
+    background: linear-gradient(100deg, #ffffff 0%, var(--gold-light) 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 24px rgba(255, 193, 131, 0.25);
+}
+
+.ai-predict-card:not(.hero) .ai-card-value {
+    font-size: 1.9rem;
+    color: var(--forest);
+}
+
+.ai-glass .ai-card-value {
+    color: var(--paper) !important;
+}
+
+.ai-predict-card .ai-card-note {
+    font-size: 0.8rem;
+    margin-top: 10px;
+    color: var(--text-muted);
+}
+
+.ai-predict-card.hero .ai-card-note {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.ai-model-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.ai-model-chip {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 4px 9px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-model-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--chip-color, var(--gold-light));
+    box-shadow: 0 0 5px var(--chip-color, var(--gold-light));
+}
+
+.ai-predict-card .ai-festival-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    color: var(--gold);
+    margin-top: 2px;
+}
+
+.ai-boost-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-top: 8px;
+    width: fit-content;
+}
+
+.ai-boost-pill.up {
+    background: rgba(87, 211, 140, 0.16);
+    color: #7be3ab;
+}
+
+.ai-boost-pill.down {
+    background: rgba(166, 58, 45, 0.18);
+    color: #e08573;
+}
+
+.ai-month-bar-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.ai-month-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+}
+
+.ai-predict-lower {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.ai-fit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(30, 58, 44, 0.12);
+}
+
+.ai-fit-row:last-child { border-bottom: none; }
+
+.coupon-breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(30, 58, 44, 0.12);
+}
+
+.coupon-breakdown-row:last-child { border-bottom: none; }
+
+.coupon-breakdown-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.coupon-breakdown-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.coupon-breakdown-info strong {
+    font-size: 0.86rem;
+    color: var(--ink);
+}
+
+.coupon-breakdown-info span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.ai-fit-row .ai-fit-name {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.ai-fit-bar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(22, 59, 44, 0.12);
+    border-radius: 999px;
+    margin: 0 10px;
+    overflow: hidden;
+}
+
+.ai-fit-bar-fill {
+    height: 100%;
+    background: var(--forest-light);
+    border-radius: 999px;
+}
+
+.ai-fit-score {
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: right;
+}
+
+.ai-predict-disclaimer {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ---- Model Fit: donut rings (replaces the plain progress bars) ---- */
+
+.ai-fit-rings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 18px;
+    padding: 6px 0 4px;
+}
+
+.ai-fit-ring-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: ai-card-in 0.5s ease both;
+}
+
+.ai-fit-ring {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--ring-color, var(--gold-light)) calc(var(--pct, 0) * 1%), rgba(255, 255, 255, 0.12) 0);
+    transition: background 0.6s ease;
+}
+
+.ai-fit-ring-inner {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--forest-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.86rem;
+    color: var(--paper);
+}
+
+.ai-fit-ring-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(247, 241, 227, 0.85);
+    text-align: center;
+}
+
+@media (max-width: 1080px) {
+    .ai-predict-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 900px) {
+    .ai-predict-lower { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+    .ai-predict-grid { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------------- */
+/* Table Reservations panel                                            */
+/* ------------------------------------------------------------------- */
+
+.admin-reservations-panel {
+    margin-bottom: 32px;
+}
+
+#reservations-list-wrap {
+    overflow-x: auto;
+}
+
+.admin-reservations-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.admin-reservations-table th {
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    border-bottom: 1.5px solid var(--line);
+    white-space: nowrap;
+}
+
+.admin-reservations-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.admin-reservations-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-reservations-table tbody tr:hover {
+    background: rgba(22, 59, 44, 0.12);
+}
+
+.resv-status-chip {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    background: var(--gold-dim);
+    color: var(--forest);
+}
+
+/* =========================================================================
+   ADMIN CONTROL PANEL — top-level tabs, sub-tabs, forms, status chips
+   ========================================================================= */
+
+.admin-toptabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    border-bottom: 1.5px solid rgba(247, 241, 227, 0.18);
+    padding-bottom: 0;
+}
+
+.admin-toptab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 10px 6px 14px;
+    margin-right: 18px;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: rgba(247, 241, 227, 0.65);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-toptab:hover {
+    color: var(--gold-light);
+}
+
+.admin-toptab.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+}
+
+.admin-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.admin-subtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.admin-subtab:hover {
+    border-color: var(--gold);
+    color: var(--forest);
+}
+
+.admin-subtab.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--paper);
+}
+
+/* --- Forms (Add Food / Add Inventory / Add Staff) --- */
+
+.admin-form {
+    margin-top: 4px;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.admin-form-wide {
+    grid-column: 1 / -1;
+}
+
+.admin-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-family: 'Work Sans', sans-serif;
+}
+
+.admin-form-hint {
+    font-weight: 400;
+    text-transform: none;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.admin-form input,
+.admin-form select {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--gold-light);
+    color: var(--text-main);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.9rem;
+}
+
+.admin-form input:focus,
+.admin-form select:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.admin-form-msg {
+    display: inline-block;
+    margin-left: 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.admin-form-msg.success { color: var(--forest); }
+.admin-form-msg.error { color: var(--chili); }
+
+/* --- Row action buttons (Edit / Save / Delete) --- */
+
+.admin-row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Work Sans', sans-serif;
+    transition: background 0.15s ease;
+}
+
+.admin-row-btn.edit {
+    background: var(--gold-dim);
+    color: var(--forest);
+}
+.admin-row-btn.edit:hover { background: rgba(239, 155, 78, 0.32); }
+
+.admin-row-btn.save {
+    background: var(--forest);
+    color: var(--paper);
+}
+.admin-row-btn.save:hover { background: var(--forest-light); }
+
+.admin-row-btn.delete {
+    background: rgba(166, 58, 45, 0.14);
+    color: var(--chili);
+}
+.admin-row-btn.delete:hover { background: rgba(166, 58, 45, 0.28); }
+
+.admin-manage-table input,
+.admin-manage-table select {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.85rem;
+    width: 100%;
+    background: var(--gold-light);
+}
+
+/* --- Status / stock chips --- */
+
+.chip {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.chip-ok { background: rgba(30, 58, 44, 0.14); color: var(--forest); }
+.chip-warn { background: var(--gold-dim); color: #8a6410; }
+.chip-danger { background: rgba(166, 58, 45, 0.14); color: var(--chili); }
+.chip-muted { background: rgba(110, 100, 85, 0.14); color: var(--text-muted); }
+
+.order-address-note {
+    margin-top: 0.3rem;
+    max-width: 220px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.order-address-note i {
+    color: var(--gold);
+    margin-right: 0.25rem;
+}
+
+.order-status-select {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    background: var(--gold-light);
+    color: var(--forest);
+    cursor: pointer;
+}
+
+.order-staff-select {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    background: var(--gold-light);
+    color: var(--text-main);
+    cursor: pointer;
+    max-width: 150px;
+}
+
+/* =========================================================================
+   ADMIN DASHBOARD: DATE-RANGE FILTER BAR + EXPORTS
+   ========================================================================= */
+
+.admin-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+}
+
+.admin-filter-dates {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-filter-dates label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.admin-filter-dates input[type="date"] {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.82rem;
+    background: var(--gold-light);
+    color: var(--text-main);
+}
+
+.admin-filter-exports {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-btn-ghost {
+    background: transparent;
+    color: var(--forest);
+    border: 1.5px solid var(--forest);
+    padding: 8px 16px;
+}
+
+.admin-btn-ghost:hover {
+    background: var(--forest);
+    color: var(--paper);
+}
+
+#dashboard-live-badge {
+    color: var(--forest);
+}
+
+.admin-reservations-view-toggle {
+    display: flex;
+    gap: 8px;
+    margin: -6px 0 14px;
+}
+
+.admin-reservations-view-toggle .admin-btn-ghost {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+}
+
+.admin-reservations-view-toggle .admin-btn-ghost.active {
+    background: var(--forest);
+    color: var(--paper);
+}
+
+.admin-cal-day-detail {
+    margin-top: 16px;
+    border-top: 1px dashed var(--line);
+    padding-top: 14px;
+}
+
+.admin-cal-day-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.admin-cal-day-detail-head h4 {
+    font-family: 'Fraunces', serif;
+    color: var(--forest);
+    margin: 0;
+}
+
+.admin-cal-day-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+}
+
+.admin-cal-day-row:last-child {
+    border-bottom: none;
+}
+
+.admin-cal-day-row .admin-cal-day-row-name {
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* =========================================================================
+   ADMIN LOGIN GATE
+   ========================================================================= */
+
+.admin-login-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, var(--forest) 0%, #16281f 55%, #1b1712 100%);
+    padding: 24px;
+}
+
+.admin-login-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lift);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.admin-login-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin-bottom: 4px;
+}
+
+.admin-login-card h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    color: var(--forest);
+    margin: 0;
+}
+
+.admin-login-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 6px;
+}
+
+.admin-login-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--gold-light);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.admin-login-card input:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.admin-login-card .admin-refresh-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+.admin-login-card .admin-form-msg {
+    margin: 0;
+    min-height: 1.2em;
+}
+
+.admin-login-back {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.admin-login-back:hover {
+    color: var(--forest);
+}
+
+.admin-logout-btn {
+    background: transparent !important;
+    color: var(--chili) !important;
+    border: 1.5px solid var(--chili);
+}
+
+.admin-logout-btn:hover {
+    background: rgba(166, 58, 45, 0.1) !important;
+}
+
+/* =========================================================================
+   THEME OVERRIDE - no white/cream surfaces in the admin panel.
+   Cards use the brand orange (same as the bill/chat), inner fields use the
+   lighter peach, and muted text is darkened so it stays readable.
+   ========================================================================= */
+body {
+    --card-bg: var(--gold);
+    --text-muted: #2B241B;
+}
+
+.admin-page input,
+.admin-page select,
+.admin-page textarea {
+    background: var(--gold-light);
+    color: var(--ink);
+    border-color: rgba(22, 59, 44, 0.35);
+}
+
+.admin-page input::placeholder { color: rgba(43, 36, 27, 0.65); }

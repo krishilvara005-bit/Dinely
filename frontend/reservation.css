@@ -1,0 +1,417 @@
+/* =========================================================================
+   TABLE RESERVATION SYSTEM
+   Reuses the site's bottle-green / turmeric-gold / warm-ivory tokens from
+   style.css. The floor plan is the signature element: a scaled top-down
+   layout of the dining room that doubles as the picker.
+   ========================================================================= */
+
+#reservation-page {
+    padding: 0 2rem 4rem;
+    animation: fadeIn 0.5s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Step 1: search card                                                    */
+/* ---------------------------------------------------------------------- */
+
+.resv-search-card {
+    background: var(--gold);
+    color: var(--text-main);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 1.8rem 2rem;
+    margin-top: -2.5rem;
+}
+
+.resv-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.2rem;
+}
+
+.resv-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1 1 160px;
+}
+
+.resv-field label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #000000;
+}
+
+.resv-field input[type="date"],
+.resv-field select {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.resv-field input[type="date"]:focus,
+.resv-field select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px var(--gold-dim);
+}
+
+.resv-stepper-field {
+    flex: 0 0 auto;
+}
+
+.resv-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 50px;
+    padding: 0.5rem 0.9rem;
+}
+
+.resv-stepper button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--forest);
+    color: var(--paper);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    transition: background-color 0.2s ease;
+}
+
+.resv-stepper button:hover {
+    background: var(--forest-light);
+}
+
+.resv-stepper span {
+    min-width: 1.4rem;
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.resv-search-note {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #000000;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Step 2: floor plan                                                     */
+/* ---------------------------------------------------------------------- */
+
+.resv-floorplan-section {
+    animation: fadeIn 0.4s ease;
+}
+
+.resv-floorplan-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.resv-floorplan-head h2 {
+    font-size: 1.6rem;
+    margin-top: 0.3rem;
+}
+
+.resv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.3rem;
+}
+
+.resv-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: rgba(247, 241, 227, 0.75);
+}
+
+.resv-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.resv-swatch-available { background: var(--card-bg); border: 2px solid var(--forest); }
+.resv-swatch-selected { background: var(--gold); border: 2px solid var(--gold); }
+.resv-swatch-small { background: var(--paper-alt); border: 2px dashed var(--line); }
+.resv-swatch-booked { background: var(--chili); border: 2px solid var(--chili); }
+
+.resv-floorplan-canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background:
+        linear-gradient(rgba(22, 59, 44, 0.12) 1px, transparent 1px) 0 0 / 100% 12.5%,
+        linear-gradient(90deg, rgba(22, 59, 44, 0.12) 1px, transparent 1px) 0 0 / 8.3% 100%,
+        var(--gold);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+}
+
+.resv-zone-label {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--forest);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+.resv-entrance {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    background: var(--paper-alt);
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    pointer-events: none;
+}
+
+/* Table markers, positioned inline via JS (left/top %) */
+.resv-table {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg);
+    border: 2.5px solid var(--forest);
+    color: var(--forest);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    box-shadow: 0 3px 8px rgba(27, 23, 18, 0.12);
+    line-height: 1.15;
+    padding: 2px;
+    text-align: center;
+}
+
+.resv-table--round { border-radius: 50%; }
+.resv-table--square { border-radius: 12px; }
+
+.resv-table .resv-table-seats {
+    font-size: 0.62rem;
+    font-weight: 400;
+    opacity: 0.75;
+}
+
+.resv-table:hover:not(.is-booked):not(.is-too-small) {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: var(--shadow-lift);
+}
+
+.resv-table.is-too-small {
+    background: var(--paper-alt);
+    border-style: dashed;
+    border-color: var(--line);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.resv-table.is-booked {
+    background: var(--chili);
+    border-color: var(--chili);
+    color: var(--paper);
+    cursor: not-allowed;
+    opacity: 0.9;
+}
+
+.resv-table.is-selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+    box-shadow: 0 0 0 5px var(--gold-dim), var(--shadow-lift);
+}
+
+.resv-hint {
+    margin-top: 1rem;
+    text-align: center;
+    color: rgba(247, 241, 227, 0.75);
+    font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Step 3: guest details                                                  */
+/* ---------------------------------------------------------------------- */
+
+.resv-details-card {
+    background: var(--gold);
+    color: var(--text-main);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 1.8rem 2rem;
+    animation: fadeIn 0.4s ease;
+}
+
+.resv-details-summary {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    margin-bottom: 1.3rem;
+    color: var(--forest);
+}
+
+.resv-details-summary strong {
+    color: var(--forest-deep);
+}
+
+.resv-details-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 1.3rem;
+}
+
+.resv-details-row .resv-field input {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    font-family: inherit;
+    font-size: 0.95rem;
+    min-width: 220px;
+}
+
+.resv-details-row .resv-field input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px var(--gold-dim);
+}
+
+.resv-optional {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'Work Sans', sans-serif;
+    opacity: 0.8;
+}
+
+.resv-error {
+    color: var(--chili);
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Step 4: confirmation                                                   */
+/* ---------------------------------------------------------------------- */
+
+.resv-confirm-card {
+    background: var(--gold);
+    color: var(--text-main);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lift);
+    padding: 3rem 2rem;
+    text-align: center;
+    max-width: 560px;
+    margin: 0 auto;
+    animation: fadeIn 0.5s ease;
+}
+
+.resv-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 3px dashed var(--chili);
+    color: var(--chili);
+    transform: rotate(-8deg);
+    margin-bottom: 1.2rem;
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.resv-confirm-card p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+.resv-confirm-details {
+    background: var(--gold-light);
+    border-radius: var(--radius-sm);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.8rem;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.resv-confirm-details div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    border-bottom: 1px dashed var(--line);
+}
+
+.resv-confirm-details div:last-child {
+    border-bottom: none;
+}
+
+.resv-confirm-details span:first-child {
+    color: var(--text-muted);
+}
+
+.resv-confirm-details span:last-child {
+    font-weight: 600;
+    color: var(--forest);
+}
+
+@media (max-width: 720px) {
+    .resv-search-card {
+        margin-top: -1.5rem;
+    }
+    .resv-search-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .resv-search-row .btn {
+        justify-content: center;
+    }
+    .resv-floorplan-canvas {
+        aspect-ratio: 3 / 4;
+    }
+}
+

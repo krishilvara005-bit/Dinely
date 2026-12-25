@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinely | Reserve a Table</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="reservation.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo.png" alt="Dinely logo">
+                <span class="brand-text">
+                    <span class="brand-name">Dinely</span>
+                    <span class="brand-tagline">Pure Veg Kitchen</span>
+                </span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="menu.html" class="nav-link">Menu</a>
+                <a href="reservation.html" class="nav-link active">Reserve a Table</a>
+                <a href="#" id="account-nav-link" class="nav-link"><i class="fas fa-user"></i> <span id="account-nav-label">Login</span></a>
+            </nav>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="menu-hero">
+        <span class="eyebrow">Table Reservation</span>
+        <h1>Book Your Table</h1>
+        <p>Pick a date, time, and party size, then tap a table on the floor plan to hold your spot.</p>
+    </div>
+
+    <div class="page-container" id="reservation-page">
+
+        <!-- AVAILABILITY CALENDAR: browse before you book -->
+        <section class="resv-calendar-section" id="resv-calendar-section">
+            <div class="resv-calendar-head">
+                <h2><i class="fas fa-calendar-days"></i> Availability Calendar</h2>
+                <div class="resv-calendar-toggle">
+                    <button type="button" class="resv-calendar-toggle-btn active" id="calendar-view-month-btn" data-view="month">Month</button>
+                    <button type="button" class="resv-calendar-toggle-btn" id="calendar-view-week-btn" data-view="week">Week</button>
+                </div>
+            </div>
+
+            <div id="calendar-month-view">
+                <div class="resv-calendar-nav">
+                    <button type="button" id="calendar-month-prev" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="calendar-month-heading">&nbsp;</h3>
+                    <button type="button" id="calendar-month-next" aria-label="Next month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="resv-calendar-legend">
+                    <span><span class="resv-legend-dot resv-legend-quiet"></span> Wide open</span>
+                    <span><span class="resv-legend-dot resv-legend-moderate"></span> Some bookings</span>
+                    <span><span class="resv-legend-dot resv-legend-busy"></span> Filling up</span>
+                    <span><span class="resv-legend-dot resv-legend-full"></span> Nearly full</span>
+                </div>
+                <div class="resv-calendar-weekday-row">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div class="resv-calendar-month-grid" id="calendar-month-grid"></div>
+            </div>
+
+            <div id="calendar-week-view" style="display:none;">
+                <div class="resv-calendar-nav">
+                    <button type="button" id="calendar-week-prev" aria-label="Previous week"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="calendar-week-heading">&nbsp;</h3>
+                    <button type="button" id="calendar-week-next" aria-label="Next week"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <p class="resv-calendar-hint">Tap any open time slot to jump straight to picking a table.</p>
+                <div class="resv-calendar-week-wrap">
+                    <table class="resv-calendar-week-grid" id="calendar-week-grid"></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 1: search form -->
+        <section class="resv-search-card">
+            <div class="resv-search-row">
+                <div class="resv-field">
+                    <label for="resv-date"><i class="fas fa-calendar-day"></i> Date</label>
+                    <input type="date" id="resv-date">
+                </div>
+                <div class="resv-field">
+                    <label for="resv-time"><i class="fas fa-clock"></i> Time</label>
+                    <select id="resv-time"></select>
+                </div>
+                <div class="resv-field resv-stepper-field">
+                    <label><i class="fas fa-users"></i> Guests</label>
+                    <div class="resv-stepper">
+                        <button type="button" id="resv-guests-minus" aria-label="Decrease guests">&minus;</button>
+                        <span id="resv-guests-value">2</span>
+                        <button type="button" id="resv-guests-plus" aria-label="Increase guests">+</button>
+                    </div>
+                </div>
+                <button class="btn" id="resv-find-btn"><i class="fas fa-magnifying-glass"></i> Find a Table</button>
+            </div>
+            <p class="resv-search-note">Tables are held for 90 minutes. Open daily, 8:00 AM &ndash; 11:00 PM.</p>
+        </section>
+
+        <!-- STEP 2: floor plan -->
+        <section class="resv-floorplan-section" id="resv-floorplan-section" style="display:none;">
+            <div class="resv-floorplan-head">
+                <div>
+                    <span class="eyebrow">Restaurant Layout</span>
+                    <h2 id="resv-floorplan-heading">Choose your table</h2>
+                </div>
+                <div class="resv-legend">
+                    <span class="resv-legend-item"><i class="resv-swatch resv-swatch-available"></i> Available</span>
+                    <span class="resv-legend-item"><i class="resv-swatch resv-swatch-selected"></i> Selected</span>
+                    <span class="resv-legend-item"><i class="resv-swatch resv-swatch-small"></i> Too small</span>
+                    <span class="resv-legend-item"><i class="resv-swatch resv-swatch-booked"></i> Booked</span>
+                </div>
+            </div>
+
+            <div class="resv-floorplan-canvas" id="resv-floorplan-canvas">
+                <span class="resv-zone-label" style="top:2%; left:2%;">Window Row</span>
+                <span class="resv-zone-label" style="top:33%; left:2%;">Main Hall</span>
+                <span class="resv-zone-label" style="top:56%; right:4%; left:auto;">Patio</span>
+                <div class="resv-entrance"><i class="fas fa-door-open"></i> Entrance</div>
+                <!-- table markers injected by reservation.js -->
+            </div>
+
+            <p class="resv-hint" id="resv-hint">Loading the floor plan&hellip;</p>
+        </section>
+
+        <!-- STEP 3: guest details -->
+        <section class="resv-details-card" id="resv-details-card" style="display:none;">
+            <div class="resv-details-summary" id="resv-details-summary"></div>
+            <div class="resv-details-row">
+                <div class="resv-field">
+                    <label for="resv-name">Name</label>
+                    <input type="text" id="resv-name" placeholder="Your full name">
+                </div>
+                <div class="resv-field">
+                    <label for="resv-phone">Phone <span class="resv-optional">(optional)</span></label>
+                    <input type="tel" id="resv-phone" placeholder="10-digit mobile number">
+                </div>
+            </div>
+            <p class="resv-error" id="resv-error" style="display:none;"></p>
+            <button class="btn btn-primary" id="resv-confirm-btn">
+                <i class="fas fa-stamp"></i> Confirm Reservation
+            </button>
+        </section>
+
+        <!-- STEP 4: confirmation -->
+        <section class="resv-confirm-card" id="resv-confirm-card" style="display:none;">
+            <div class="resv-stamp"><span>Reserved</span></div>
+            <h2>Table Reserved!</h2>
+            <p>We've saved your table. Show your reservation number when you arrive.</p>
+            <div class="resv-confirm-details" id="resv-confirm-details"></div>
+            <button class="btn" id="resv-book-another-btn"><i class="fas fa-rotate-left"></i> Book Another Table</button>
+        </section>
+
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <div class="footer-brand">
+                    <img src="images/logo.png" alt="Dinely logo">
+                    <span>Dinely</span>
+                </div>
+                <p>Authentic vegetarian flavours, plated with a modern touch. Dine in or take away, every day of the week.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="track.html">Track Order</a>
+                <a href="#">About Us</a>
+                <a href="reservation.html">Reservations</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-map-marker-alt"></i> 12 Spice Lane, Vadodara, Gujarat 390001</li>
+                    <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fas fa-envelope"></i> hello@thespicehouse.example</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Opening Hours</h4>
+                <p>Monday &ndash; Sunday</p>
+                <p>8:00 AM &ndash; 11:00 PM</p>
+            </div>
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="X (Twitter)"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <a href="policies.html#privacy">Privacy Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#terms">Terms &amp; Conditions</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#refund">Refund Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#faq">FAQ</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="admin.html">Admin</a>
+            <div class="footer-bottom-credit">
+                &copy; 2026 Dinely. All Rights Reserved. &middot; Designed &amp; Developed by Krishil Vara
+            </div>
+        </div>
+    </footer>
+
+    <!-- Customer Account (Login / Sign Up / My Orders) -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content account-modal-content">
+            <button id="account-close-btn" class="close-modal-btn">&times;</button>
+
+            <div id="account-auth-view">
+                <div class="account-tabs">
+                    <button type="button" class="account-tab active" data-tab="login">Log In</button>
+                    <button type="button" class="account-tab" data-tab="signup">Sign Up</button>
+                </div>
+
+                <form id="account-login-form" class="account-form">
+                    <p class="account-form-error" id="account-login-error"></p>
+                    <label>Phone Number<input type="tel" id="login-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Password<input type="password" id="login-password" autocomplete="current-password" required></label>
+                    <button type="submit" class="btn btn-primary">Log In</button>
+                </form>
+
+                <form id="account-signup-form" class="account-form account-form-hidden">
+                    <p class="account-form-error" id="account-signup-error"></p>
+                    <label>Full Name<input type="text" id="signup-name" required></label>
+                    <label>Phone Number<input type="tel" id="signup-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Email <span class="account-form-hint">(optional)</span><input type="email" id="signup-email" autocomplete="email"></label>
+                    <label>Password <span class="account-form-hint">(min. 6 characters)</span><input type="password" id="signup-password" autocomplete="new-password" required></label>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+            </div>
+
+            <div id="account-profile-view" class="account-form-hidden">
+                <h2>Hi, <span id="account-profile-name"></span>!</h2>
+                <p class="account-profile-phone" id="account-profile-phone"></p>
+
+                <h3 class="account-orders-heading">My Orders</h3>
+                <div id="account-orders-list" class="account-orders-list"></div>
+
+                <button type="button" id="account-logout-btn" class="btn btn-outline">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Menu Assistant (Gemini-powered) -->
+    <button id="chat-btn" class="chat-btn-fixed" title="Ask our AI menu assistant">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-modal-content">
+            <button id="chat-close-btn" class="close-modal-btn">&times;</button>
+            <h2>Ask Dinely AI</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="chat-input" placeholder="Ask about the menu..." autocomplete="off">
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="reservation.js"></script>
+
+</body>
+</html>

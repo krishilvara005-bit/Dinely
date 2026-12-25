@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinely | Menu</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo.png" alt="Dinely logo">
+                <span class="brand-text">
+                    <span class="brand-name">Dinely</span>
+                    <span class="brand-tagline">Pure Veg Kitchen</span>
+                </span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="menu.html" class="nav-link active">Menu</a>
+                <a href="reservation.html" class="nav-link">Reserve a Table</a>
+                <a href="#" id="account-nav-link" class="nav-link"><i class="fas fa-user"></i> <span id="account-nav-label">Login</span></a>
+            </nav>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="menu-hero">
+        <span class="eyebrow">Explore The Menu</span>
+        <h1>What Are You Craving?</h1>
+        <p>Search, filter by category, and build your order &mdash; every dish is 100% vegetarian.</p>
+    </div>
+
+    <div class="page-container" id="menu-page">
+        <div class="menu-controls">
+            <input type="text" id="search-bar" placeholder="Search for a dish...">
+            <select id="sort-select">
+                <option value="name-asc">Name (A-Z)</option>
+                <option value="name-desc">Name (Z-A)</option>
+                <option value="price-asc">Price (Low-High)</option>
+                <option value="price-desc">Price (High-Low)</option>
+            </select>
+            <div class="category-buttons" id="category-buttons">
+                <button class="category-btn active" data-category="All">All</button>
+                <button class="category-btn" data-category="Breakfast">Breakfast</button>
+                <button class="category-btn" data-category="Lunch">Lunch</button>
+                <button class="category-btn" data-category="Dinner">Dinner</button>
+                <button class="category-btn" data-category="Fastfood">Fastfood</button>
+            </div>
+        </div>
+        <div id="menu-grid" class="menu-grid">
+            <!-- Menu items will be dynamically generated here by JavaScript -->
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <div class="footer-brand">
+                    <img src="images/logo.png" alt="Dinely logo">
+                    <span>Dinely</span>
+                </div>
+                <p>Authentic vegetarian flavours, plated with a modern touch. Dine in or take away, every day of the week.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="track.html">Track Order</a>
+                <a href="#">About Us</a>
+                <a href="reservation.html">Reservations</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-map-marker-alt"></i> 12 Spice Lane, Vadodara, Gujarat 390001</li>
+                    <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fas fa-envelope"></i> hello@thespicehouse.example</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Opening Hours</h4>
+                <p>Monday &ndash; Sunday</p>
+                <p>8:00 AM &ndash; 11:00 PM</p>
+            </div>
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="X (Twitter)"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <a href="policies.html#privacy">Privacy Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#terms">Terms &amp; Conditions</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#refund">Refund Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#faq">FAQ</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="admin.html">Admin</a>
+            <div class="footer-bottom-credit">
+                &copy; 2026 Dinely. All Rights Reserved. &middot; Designed &amp; Developed by Krishil Vara
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Cart Button -->
+    <button id="cart-btn" class="cart-btn-fixed">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cart-count" class="cart-count">0</span>
+    </button>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <button id="close-modal-btn" class="close-modal-btn">&times;</button>
+            <h2>Your Cart</h2>
+            <div id="cart-items" class="cart-items">
+                <!-- Cart items will be dynamically generated here by JavaScript -->
+            </div>
+            <div class="cart-summary">
+                <span>Subtotal:</span>
+                <span id="cart-subtotal">₹0.00</span>
+            </div>
+            <div class="order-type-field">
+                <label><i class="fas fa-bag-shopping"></i> Order Type</label>
+                <div class="order-type-toggle" id="order-type-toggle">
+                    <button type="button" class="order-type-btn active" data-type="Takeaway"><i class="fas fa-bag-shopping"></i> Takeaway</button>
+                    <button type="button" class="order-type-btn" data-type="Delivery"><i class="fas fa-motorcycle"></i> Delivery</button>
+                    <button type="button" class="order-type-btn" data-type="Dine-in"><i class="fas fa-utensils"></i> Dine-in</button>
+                </div>
+            </div>
+            <div class="delivery-address-field" id="delivery-address-field" style="display:none;">
+                <label for="delivery-address-input"><i class="fas fa-location-dot"></i> Delivery Address</label>
+                <textarea id="delivery-address-input" rows="2" placeholder="House/Flat no., street, area, landmark..."></textarea>
+            </div>
+            <div class="smart-coupon-field">
+                <label for="customer-phone-input"><i class="fas fa-gift"></i> Phone number <span class="optional-tag">(optional — unlocks Smart Coupon rewards)</span></label>
+                <input type="tel" id="customer-phone-input" placeholder="e.g. 9876543210" autocomplete="tel" maxlength="15">
+                <div id="coupon-preview" class="coupon-preview" style="display:none;"></div>
+            </div>
+            <div class="payment-method-field">
+                <label><i class="fas fa-wallet"></i> Payment Method</label>
+                <div class="payment-method-options" id="payment-method-options">
+                    <label class="payment-option"><input type="radio" name="payment-method" value="Cash on Delivery" checked><span><i class="fas fa-money-bill-wave"></i> Cash <span class="payment-option-note">on delivery / at counter</span></span></label>
+                    <label class="payment-option"><input type="radio" name="payment-method" value="UPI"><span><i class="fas fa-mobile-screen-button"></i> UPI <span class="payment-option-note">pay online now</span></span></label>
+                    <label class="payment-option"><input type="radio" name="payment-method" value="Card"><span><i class="fas fa-credit-card"></i> Card <span class="payment-option-note">pay online now</span></span></label>
+                </div>
+                <p id="payment-gateway-note" class="payment-gateway-note" style="display:none;"><i class="fas fa-circle-info"></i> You'll be taken to a secure Razorpay checkout after placing your order.</p>
+            </div>
+            <div class="modal-buttons">
+                <a href="bill.html" id="buy-btn" class="btn btn-primary">Buy</a>
+                <button id="continue-shopping-btn" class="btn btn-secondary">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Account (Login / Sign Up / My Orders) -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content account-modal-content">
+            <button id="account-close-btn" class="close-modal-btn">&times;</button>
+
+            <div id="account-auth-view">
+                <div class="account-tabs">
+                    <button type="button" class="account-tab active" data-tab="login">Log In</button>
+                    <button type="button" class="account-tab" data-tab="signup">Sign Up</button>
+                </div>
+
+                <form id="account-login-form" class="account-form">
+                    <p class="account-form-error" id="account-login-error"></p>
+                    <label>Phone Number<input type="tel" id="login-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Password<input type="password" id="login-password" autocomplete="current-password" required></label>
+                    <button type="submit" class="btn btn-primary">Log In</button>
+                </form>
+
+                <form id="account-signup-form" class="account-form account-form-hidden">
+                    <p class="account-form-error" id="account-signup-error"></p>
+                    <label>Full Name<input type="text" id="signup-name" required></label>
+                    <label>Phone Number<input type="tel" id="signup-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Email <span class="account-form-hint">(optional)</span><input type="email" id="signup-email" autocomplete="email"></label>
+                    <label>Password <span class="account-form-hint">(min. 6 characters)</span><input type="password" id="signup-password" autocomplete="new-password" required></label>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+            </div>
+
+            <div id="account-profile-view" class="account-form-hidden">
+                <h2>Hi, <span id="account-profile-name"></span>!</h2>
+                <p class="account-profile-phone" id="account-profile-phone"></p>
+
+                <h3 class="account-orders-heading">My Orders</h3>
+                <div id="account-orders-list" class="account-orders-list"></div>
+
+                <button type="button" id="account-logout-btn" class="btn btn-outline">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Menu Assistant (Gemini-powered) -->
+    <button id="chat-btn" class="chat-btn-fixed" title="Ask our AI menu assistant">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-modal-content">
+            <button id="chat-close-btn" class="close-modal-btn">&times;</button>
+            <h2>Ask Dinely AI</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="chat-input" placeholder="e.g. What's good for a light dinner under 200?" autocomplete="off">
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

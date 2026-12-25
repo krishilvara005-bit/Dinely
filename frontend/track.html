@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinely | Track Your Order</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo.png" alt="Dinely logo">
+                <span class="brand-text">
+                    <span class="brand-name">Dinely</span>
+                    <span class="brand-tagline">Pure Veg Kitchen</span>
+                </span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="menu.html" class="nav-link">Menu</a>
+                <a href="reservation.html" class="nav-link">Reserve a Table</a>
+                <a href="#" id="account-nav-link" class="nav-link"><i class="fas fa-user"></i> <span id="account-nav-label">Login</span></a>
+            </nav>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="menu-hero">
+        <span class="eyebrow">Live Order Tracking</span>
+        <h1>Track Your Order</h1>
+        <p>Enter your order ID to see live status updates - no account needed.</p>
+    </div>
+
+    <div class="page-container" id="track-page">
+        <div class="purchased-container">
+            <form id="track-search-form" class="track-search-form">
+                <input type="text" id="track-order-input" placeholder="e.g. TSH-1785236272344" autocomplete="off" required>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-magnifying-glass"></i> Track</button>
+            </form>
+            <p class="track-search-error" id="track-search-error"></p>
+
+            <div id="track-result" class="track-result" style="display:none;">
+                <div id="order-status-tracker" class="order-status-tracker"></div>
+                <div id="order-delivery-map" class="tracker-map"></div>
+                <div id="order-notify-box" class="notify-box"></div>
+                <div id="track-order-summary" class="track-order-summary"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <div class="footer-brand">
+                    <img src="images/logo.png" alt="Dinely logo">
+                    <span>Dinely</span>
+                </div>
+                <p>Authentic vegetarian flavours, plated with a modern touch. Dine in or take away, every day of the week.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="track.html">Track Order</a>
+                <a href="#">About Us</a>
+                <a href="reservation.html">Reservations</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-map-marker-alt"></i> 12 Spice Lane, Vadodara, Gujarat 390001</li>
+                    <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fas fa-envelope"></i> hello@thespicehouse.example</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Opening Hours</h4>
+                <p>Monday &ndash; Sunday</p>
+                <p>8:00 AM &ndash; 11:00 PM</p>
+            </div>
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="X (Twitter)"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <a href="policies.html#privacy">Privacy Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#terms">Terms &amp; Conditions</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#refund">Refund Policy</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="policies.html#faq">FAQ</a>
+            <span class="footer-bottom-sep">&middot;</span>
+            <a href="admin.html">Admin</a>
+            <div class="footer-bottom-credit">
+                &copy; 2026 Dinely. All Rights Reserved. &middot; Designed &amp; Developed by Krishil Vara
+            </div>
+        </div>
+    </footer>
+
+    <!-- Customer Account (Login / Sign Up / My Orders) -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content account-modal-content">
+            <button id="account-close-btn" class="close-modal-btn">&times;</button>
+
+            <div id="account-auth-view">
+                <div class="account-tabs">
+                    <button type="button" class="account-tab active" data-tab="login">Log In</button>
+                    <button type="button" class="account-tab" data-tab="signup">Sign Up</button>
+                </div>
+
+                <form id="account-login-form" class="account-form">
+                    <p class="account-form-error" id="account-login-error"></p>
+                    <label>Phone Number<input type="tel" id="login-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Password<input type="password" id="login-password" autocomplete="current-password" required></label>
+                    <button type="submit" class="btn btn-primary">Log In</button>
+                </form>
+
+                <form id="account-signup-form" class="account-form account-form-hidden">
+                    <p class="account-form-error" id="account-signup-error"></p>
+                    <label>Full Name<input type="text" id="signup-name" required></label>
+                    <label>Phone Number<input type="tel" id="signup-phone" placeholder="e.g. 9876543210" autocomplete="tel" required></label>
+                    <label>Email <span class="account-form-hint">(optional)</span><input type="email" id="signup-email" autocomplete="email"></label>
+                    <label>Password <span class="account-form-hint">(min. 6 characters)</span><input type="password" id="signup-password" autocomplete="new-password" required></label>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+            </div>
+
+            <div id="account-profile-view" class="account-form-hidden">
+                <h2>Hi, <span id="account-profile-name"></span>!</h2>
+                <p class="account-profile-phone" id="account-profile-phone"></p>
+
+                <h3 class="account-orders-heading">My Orders</h3>
+                <div id="account-orders-list" class="account-orders-list"></div>
+
+                <button type="button" id="account-logout-btn" class="btn btn-outline">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Menu Assistant (Gemini-powered) -->
+    <button id="chat-btn" class="chat-btn-fixed" title="Ask our AI menu assistant">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-modal-content">
+            <button id="chat-close-btn" class="close-modal-btn">&times;</button>
+            <h2>Ask Dinely AI</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="chat-input" placeholder="Ask about the menu..." autocomplete="off">
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
